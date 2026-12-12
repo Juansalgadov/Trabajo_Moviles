@@ -190,7 +190,18 @@ fun obtenerZonaGps(context: android.content.Context, onZona: (String) -> Unit) {
     cliente.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, CancellationTokenSource().token)
         .addOnSuccessListener { ubicacion ->
             if (ubicacion != null) {
-                onZona("Lat %.4f, Lon %.4f".format(ubicacion.latitude, ubicacion.longitude))
+                // pasamos las coordenadas al nombre de la comuna para que calce con los prestadores
+                Thread {
+                    val comuna = try {
+                        android.location.Geocoder(context, java.util.Locale("es", "CL"))
+                            .getFromLocation(ubicacion.latitude, ubicacion.longitude, 1)
+                            ?.firstOrNull()?.let { it.locality ?: it.subAdminArea }
+                    } catch (e: Exception) {
+                        null
+                    }
+                    val texto = comuna ?: "Lat %.4f, Lon %.4f".format(ubicacion.latitude, ubicacion.longitude)
+                    android.os.Handler(android.os.Looper.getMainLooper()).post { onZona(texto) }
+                }.start()
             }
         }
 }
