@@ -16,10 +16,14 @@ class InicioViewModel(application: Application) : AndroidViewModel(application) 
     private val dao = AppDatabase.obtener(application).necesidadDao()
 
     var necesidades by mutableStateOf(listOf<Necesidad>())
+    var nombre by mutableStateOf("")
+    var tipo by mutableStateOf("")
 
     fun cargar() {
         viewModelScope.launch {
             val sesion = AppDatabase.obtener(getApplication()).usuarioDao().sesion()
+            nombre = sesion?.nombre ?: ""
+            tipo = sesion?.tipo ?: ""
             necesidades = try {
                 RetrofitInstance.api.obtenerNecesidades("eq." + (sesion?.correo ?: "")).map {
                     Necesidad(
