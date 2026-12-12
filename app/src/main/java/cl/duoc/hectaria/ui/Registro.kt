@@ -1,6 +1,9 @@
 package cl.duoc.hectaria.ui
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -8,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -25,12 +30,17 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import cl.duoc.hectaria.R
+import cl.duoc.hectaria.ui.theme.VerdePrincipal
 import cl.duoc.hectaria.viewmodel.RegistroViewModel
 
 @Composable
@@ -42,6 +52,18 @@ fun Registro(navController: NavController, viewModel: RegistroViewModel = viewMo
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
+        Box(
+            modifier = Modifier.size(72.dp).clip(CircleShape).background(VerdePrincipal)
+        ) {
+            Image(
+                painter = painterResource(R.drawable.ic_launcher_foreground),
+                contentDescription = "Logo Hectar-IA",
+                modifier = Modifier.fillMaxSize().scale(1.9f)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
         Text(
             text = "Crear cuenta",
             style = MaterialTheme.typography.headlineMedium,
@@ -49,7 +71,9 @@ fun Registro(navController: NavController, viewModel: RegistroViewModel = viewMo
             color = MaterialTheme.colorScheme.primary
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        DescripcionPantalla("Aquí podrás crear tu cuenta. Elige si eres productor o prestador, completa tus datos y pronto serás parte de nuestra comunidad.", centrado = true)
+
+        Spacer(modifier = Modifier.height(12.dp))
 
         OutlinedTextField(
             value = viewModel.nombre,

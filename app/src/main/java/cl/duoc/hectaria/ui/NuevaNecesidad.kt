@@ -67,7 +67,9 @@ fun NuevaNecesidad(navController: NavController, viewModel: NecesidadViewModel =
             color = MaterialTheme.colorScheme.primary
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        DescripcionPantalla("Cuéntanos qué necesitas: elige el cultivo y el servicio, indica la superficie y la zona del predio. Te mostraremos los prestadores que mejor calzan.")
+
+        Spacer(modifier = Modifier.height(4.dp))
 
         CampoDesplegable(
             etiqueta = "Cultivo",

@@ -9,11 +9,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,7 +49,11 @@ import cl.duoc.hectaria.model.Prestador
 import cl.duoc.hectaria.repository.PrestadorRepository
 import cl.duoc.hectaria.util.Notificaciones
 import cl.duoc.hectaria.viewmodel.ResultadosViewModel
+import cl.duoc.hectaria.ui.theme.NaranjoPendiente
+import cl.duoc.hectaria.ui.theme.RojoError
 import cl.duoc.hectaria.ui.theme.TextoSecundario
+import cl.duoc.hectaria.ui.theme.VerdeClaro
+import cl.duoc.hectaria.ui.theme.VerdePrincipal
 
 @Composable
 fun Resultados(navController: NavController, viewModel: ResultadosViewModel = viewModel()) {
@@ -97,12 +108,36 @@ fun Resultados(navController: NavController, viewModel: ResultadosViewModel = vi
             color = TextoSecundario
         )
 
+        DescripcionPantalla("Ordenamos a los prestadores según qué tan bien calzan con tu necesidad: zona, servicio, cultivo, capacidad y disponibilidad.")
+
         if (viewModel.clima.isNotEmpty()) {
-            Text(
-                text = viewModel.clima,
-                style = MaterialTheme.typography.bodyMedium,
-                color = TextoSecundario
-            )
+            val buenClima = viewModel.clima.contains("Buen clima")
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = if (buenClima) VerdeClaro else Color(0xFFFFF3E0)
+                )
+            ) {
+                Row(
+                    modifier = Modifier.padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        if (buenClima) Icons.Default.CheckCircle else Icons.Default.Warning,
+                        contentDescription = null,
+                        tint = if (buenClima) VerdePrincipal else NaranjoPendiente
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Column {
+                        Text(
+                            text = "Clima en la zona",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(viewModel.clima, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
             Spacer(modifier = Modifier.height(8.dp))
         }
 
@@ -156,6 +191,12 @@ fun TarjetaAnimada(indice: Int, contenido: @Composable () -> Unit) {
 
 @Composable
 fun TarjetaPrestador(prestador: Prestador, compatibilidad: Int, onClick: () -> Unit) {
+    // color del porcentaje segun que tan bien calza
+    val colorCompatibilidad = when {
+        compatibilidad >= 80 -> VerdePrincipal
+        compatibilidad >= 50 -> NaranjoPendiente
+        else -> RojoError
+    }
     Card(
         modifier = Modifier.fillMaxWidth().clickable { onClick() },
         colors = CardDefaults.cardColors(containerColor = Color.White)
@@ -172,14 +213,18 @@ fun TarjetaPrestador(prestador: Prestador, compatibilidad: Int, onClick: () -> U
                     text = "$compatibilidad%",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = colorCompatibilidad
                 )
             }
-            Text(
-                text = "${prestador.zona} · ${prestador.experiencia} años · ${if (prestador.disponible) "Disponible" else "Ocupado"}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = TextoSecundario
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Place, contentDescription = null, tint = TextoSecundario, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = "${prestador.zona} · ${prestador.experiencia} años · ${if (prestador.disponible) "Disponible" else "Ocupado"}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextoSecundario
+                )
+            }
             Text(
                 text = prestador.servicios.joinToString(", "),
                 style = MaterialTheme.typography.bodySmall,
@@ -188,7 +233,8 @@ fun TarjetaPrestador(prestador: Prestador, compatibilidad: Int, onClick: () -> U
             Spacer(modifier = Modifier.height(8.dp))
             LinearProgressIndicator(
                 progress = { compatibilidad / 100f },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                color = colorCompatibilidad
             )
         }
     }

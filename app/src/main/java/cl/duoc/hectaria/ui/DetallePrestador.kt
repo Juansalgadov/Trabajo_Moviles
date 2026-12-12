@@ -11,8 +11,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -93,12 +104,14 @@ fun DetallePrestador(navController: NavController, prestadorId: Int, viewModel: 
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        Text("Servicios: ${prestador.servicios.joinToString(", ")}", style = MaterialTheme.typography.bodyMedium)
-        Text("Cultivos que trabaja: ${prestador.cultivos.joinToString(", ")}", style = MaterialTheme.typography.bodyMedium)
-        Text("Cobertura: ${prestador.zona}", style = MaterialTheme.typography.bodyMedium)
-        Text("Capacidad: hasta ${prestador.capacidad} hectáreas", style = MaterialTheme.typography.bodyMedium)
-        Text("Experiencia: ${prestador.experiencia} años", style = MaterialTheme.typography.bodyMedium)
-        Text("Evaluación: ${prestador.evaluacion} de 5.0", style = MaterialTheme.typography.bodyMedium)
+        DescripcionPantalla("Revisa los datos del prestador y por qué aparece en tu búsqueda. Si te interesa, puedes vincularte con él.")
+
+        FilaDato(Icons.Default.Build, "Servicios: ${prestador.servicios.joinToString(", ")}")
+        FilaDato(Icons.Default.Favorite, "Cultivos que trabaja: ${prestador.cultivos.joinToString(", ")}")
+        FilaDato(Icons.Default.Place, "Cobertura: ${prestador.zona}")
+        FilaDato(Icons.Default.Info, "Capacidad: hasta ${prestador.capacidad} hectáreas")
+        FilaDato(Icons.Default.DateRange, "Experiencia: ${prestador.experiencia} años")
+        FilaDato(Icons.Default.Star, "Evaluación: ${prestador.evaluacion} de 5.0")
         Text(
             text = if (prestador.disponible) "Disponible ahora" else "Ocupado por el momento",
             style = MaterialTheme.typography.bodyMedium,
@@ -136,6 +149,8 @@ fun DetallePrestador(navController: NavController, prestadorId: Int, viewModel: 
             onClick = { abrirModal = true },
             modifier = Modifier.fillMaxWidth()
         ) {
+            Icon(Icons.Default.ThumbUp, contentDescription = null)
+            Spacer(modifier = Modifier.width(8.dp))
             Text("Me interesa este prestador")
         }
 
